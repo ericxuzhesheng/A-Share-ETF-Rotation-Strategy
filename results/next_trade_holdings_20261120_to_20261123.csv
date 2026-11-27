@@ -1,0 +1,3 @@
+﻿symbol,name,current_weight,target_weight,delta_weight,action,trigger_type
+512800.SH,银行ETF华宝,0.258146,0.46,0.201854,加仓，增加 20.19%,weekly_rebalance
+159525.SZ,红利低波ETF富国,0.254746,0.46,0.205254,加仓，增加 20.53%,weekly_rebalance

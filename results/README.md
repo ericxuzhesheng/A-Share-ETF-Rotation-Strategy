@@ -1,12 +1,11 @@
 # Results / 回测结果
 
-本次刷新截止 **2026-09-30**：37 只策略 ETF 与 510300.SH 基准均通过行情截止日检查。
-沿用 `best_parameters.csv`，没有重新搜索参数。9 月 30 日信号计划于 **2026-10-08**
-执行；该日期不计入回测，也不代表已成交。
+本次刷新截止 **2026-11-20**：37 只策略 ETF 与 510300.SH 基准均通过行情截止日检查。
+沿用 `best_parameters.csv`，没有重新搜索参数。11 月 20 日信号计划于 **2026-11-23** 执行。回测截止于信号日。
 
-Current data cutoff: **2026-09-30** for all 37 strategy ETFs and the benchmark.
-Published parameters are unchanged. The next execution session is **2026-10-08**;
-this is a future plan, not an executed backtest trade.
+Current data cutoff: **2026-11-20** for all 37 strategy ETFs and the benchmark.
+Published parameters are unchanged. The next execution session is **2026-11-23**;
+the backtest ends on the signal date.
 
 ## 文件一览 · Files
 
@@ -19,7 +18,7 @@ this is a future plan, not an executed backtest trade.
 | `equity_curve_train.csv`, `equity_curve_test.csv` | 日频净值、仓位、基准及回撤 |
 | `trading_log_train.csv`, `trading_log_test.csv` | 交易明细 |
 | `top10_scored_targets_train.csv`, `top10_scored_targets_test.csv` | 各区间末日候选评分 |
-| `next_trade_holdings_20260930_to_20261008.csv` | 当前节后持仓计划 |
+| `next_trade_holdings_20261120_to_20261123.csv` | 本次周度持仓计划 |
 | `train_test_comparison.png` | 最新样本外净值、超额净值与回撤图 |
 | `timing_fix_compare/` | 2026 年 4 月时序审计历史对照，非本次结果 |
 
@@ -31,13 +30,13 @@ Dated older holdings are historical snapshots; this refresh does not generate a 
 训练窗配置为 2009–2019，实际可用策略行情从 2013-12-16 开始。
 The configured training window is 2009–2019; actual strategy coverage starts on 2013-12-16.
 
-| Metric | Training (through 2019-12-31) | OOS (2020-01-02 to 2026-09-30) |
+| Metric | Training (through 2019-12-31) | OOS (2020-01-02 to 2026-11-20) |
 | --- | ---: | ---: |
-| Annual return | 2.25% | 8.65% |
-| Sharpe ratio | 0.2717 | 0.4726 |
+| Annual return | 2.25% | 7.56% |
+| Sharpe ratio | 0.2717 | 0.4307 |
 | Max drawdown | -21.48% | -36.26% |
-| Calmar ratio | 0.10 | 0.24 |
-| Win rate | 38.38% | 39.67% |
+| Calmar ratio | 0.10 | 0.21 |
+| Win rate | 38.38% | 39.46% |
 | Avg holding days | 16.1 | 13.3 |
 
 结果使用已修正交易时序的现有引擎。保留现有成本参数：单边手续费 0.03%、

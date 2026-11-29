@@ -88,6 +88,8 @@ def run_backtest_on_period(
     start_date: str,
     end_date: str,
     output_dir: Path = OUTPUT_DIR,
+    *,
+    extra_sell_cost_rate: float = 0.0,
 ):
     print(f"\n{'=' * 60}")
     print(f"Running Backtest on {period_name}")
@@ -112,6 +114,7 @@ def run_backtest_on_period(
 
     aligned = align_market_data(period_data)
     config = build_backtest_config(best_params)
+    config.extra_sell_cost_rate = extra_sell_cost_rate
     panel = prepare_panel_rsi_only(
         aligned, period_benchmark, config,
         rsi_entry=float(best_params["rsi_entry"]),

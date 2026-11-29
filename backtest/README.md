@@ -43,6 +43,7 @@ For each trading day:
 - 佣金 `fee_rate = 0.0003`
 - 滑点 `slippage_rate = 0.0005`
 - 卖出方向额外印花税 `stamp_duty_rate` (ETF 默认 0)
+- 固定参数刷新时加上 `--compare-sell-cost`，会在相同的样本外行情上另跑一次，每次卖出按成交额额外扣 10 bp。两组结果写入 `oos_sell_cost_comparison.csv`。
 
 ## 关键参数 · Critical parameters
 

@@ -21,9 +21,9 @@
 > 这是一个面向 A 股全市场 ETF（股票 / 行业 / 商品 / 红利 / 债券）的**低频、规则化、可复现**的周度板块轮动量化项目。  
 > 策略在严格的训练集（2009-2016）与验证集（2017-2019）内完成参数搜索与防过拟合约束，并在 2020 年以来的真实样本外环境（OOS）中进行独立测试，展现了显著的超额收益与回撤控制能力。
 
-![Strategy NAV vs Benchmark · Excess NAV · Drawdown (OOS 2020-2026)](figures/train_test_comparison.png)
+![Strategy NAV vs Benchmark · Excess NAV · Drawdown (OOS 2020-2026)](results/train_test_comparison.png)
 
-> **最新样本外结果（2020-01-02 至 2026-11-20）**：Sharpe **0.4307** · 年化 **7.56%** · 最大回撤 **-36.26%** · Calmar **0.21**。沿用已保存参数，使用已修正交易时序的引擎，未重新调参。
+> **最新样本外结果（2020-01-02 至 2026-11-20）**：Sharpe **0.4534** · 年化 **8.12%** · 最大回撤 **-36.34%** · Calmar **0.22**。沿用已保存参数，使用已修正交易时序的引擎，未重新调参。
 
 ### 1. 项目概览
 
@@ -82,14 +82,14 @@ rotation_score = 0.4·LogBias + 0.2·LogBias_slope + 0.2·(ret_20 * 100) + 0.2·
 
 | 核心指标 | 训练集（2009–2019） | 样本外 OOS（2020–2026） | 沪深300（2020–2026） |
 | --- | ---: | ---: | ---: |
-| **年化收益** | 2.25% | **7.56%** | -0.48% |
-| **Sharpe 比率** | 0.2717 | **0.4307** | - |
-| **最大回撤** | -21.48% | **-36.26%** | -45.10% |
-| **Calmar 比率** | 0.10 | **0.21** | - |
-| **胜率** | 38.38% | 39.46% | - |
-| **平均持仓天数** | 16.1 | 13.3 | - |
+| **年化收益** | 2.91% | **8.12%** | -0.48% |
+| **Sharpe 比率** | 0.3350 | **0.4534** | - |
+| **最大回撤** | -19.09% | **-36.34%** | -45.10% |
+| **Calmar 比率** | 0.15 | **0.22** | - |
+| **胜率** | 38.61% | 39.05% | - |
+| **平均持仓天数** | 15.9 | 13.2 | - |
 
-*(沿用现有成本配置：单边手续费 0.03%、单边滑点 0.05%，及代码中额外的卖出费用 0.1%。本次未重估成本模型。完整行情快照、指标和流水见 `results/`。)*
+基准采用 ETF 印花税 0、单边手续费 0.03%、单边滑点 0.05%。同一行情和参数下，卖出额外扣 10 bp 时，样本外年化收益为 7.56%，最大回撤为 -36.26%。[两种成本口径对照](results/oos_sell_cost_comparison.csv)
 
 ### 4. 仓库结构
 
@@ -253,9 +253,9 @@ Current language: English | [切换到中文](#zh)
   <a href="#11-references--sources">References</a>
 </p>
 
-![Strategy NAV vs Benchmark · Excess NAV · Drawdown (OOS 2020-2026)](figures/train_test_comparison.png)
+![Strategy NAV vs Benchmark · Excess NAV · Drawdown (OOS 2020-2026)](results/train_test_comparison.png)
 
-> **Current OOS results (2020-01-02 through 2026-11-20)**: Sharpe **0.4307** · Annualized **7.56%** · Max Drawdown **-36.26%** · Calmar **0.21**. Saved parameters, corrected execution timing, no retuning.
+> **Current OOS results (2020-01-02 through 2026-11-20)**: Sharpe **0.4534** · Annualized **8.12%** · Max Drawdown **-36.34%** · Calmar **0.22**. Saved parameters, corrected execution timing, no retuning.
 
 ### 1. Overview
 
@@ -304,14 +304,14 @@ The refresh covers all 37 strategy ETFs and the CSI 300 ETF benchmark through 20
 
 | Metric | Training (2009–2019) | OOS (2020–2026) | Benchmark CSI 300 (2020-2026) |
 | --- | ---: | ---: | ---: |
-| **Annual Return** | 2.25% | **7.56%** | -0.48% |
-| **Sharpe Ratio** | 0.2717 | **0.4307** | - |
-| **Max Drawdown** | -21.48% | **-36.26%** | -45.10% |
-| **Calmar Ratio** | 0.10 | **0.21** | - |
-| **Win Rate** | 38.38% | 39.46% | - |
-| **Avg Hold Days** | 16.1 | 13.3 | - |
+| **Annual Return** | 2.91% | **8.12%** | -0.48% |
+| **Sharpe Ratio** | 0.3350 | **0.4534** | - |
+| **Max Drawdown** | -19.09% | **-36.34%** | -45.10% |
+| **Calmar Ratio** | 0.15 | **0.22** | - |
+| **Win Rate** | 38.61% | 39.05% | - |
+| **Avg Hold Days** | 15.9 | 13.2 | - |
 
-*(Existing cost assumptions are preserved: 0.03% one-way commission, 0.05% one-way slippage and the engine's additional 0.1% sell charge. This refresh does not recalibrate costs. Market snapshots, metrics and trade logs are in `results/`.)*
+The baseline uses zero ETF stamp duty, 0.03% one-way commission and 0.05% one-way slippage. Adding 10 bp per sale on the same data and parameters gives a 7.56% OOS annual return and a -36.26% maximum drawdown. [Cost comparison](results/oos_sell_cost_comparison.csv)
 
 ### 4. Repository Structure
 

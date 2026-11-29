@@ -218,8 +218,10 @@ def calc_trade_price(open_price: float, slippage_rate: float, side: str) -> floa
     return open_price * (1 + slippage_rate) if side == "buy" else open_price * (1 - slippage_rate)
 
 
-def calc_transaction_cost(amount: float, fee_rate: float, stamp_duty_rate: float, side: str) -> float:
+def calc_transaction_cost(
+    amount: float, fee_rate: float, stamp_duty_rate: float, side: str, extra_sell_cost_rate: float = 0.0,
+) -> float:
     cost = amount * fee_rate
     if side == "sell":
-        cost += amount * stamp_duty_rate
+        cost += amount * (stamp_duty_rate + extra_sell_cost_rate)
     return cost

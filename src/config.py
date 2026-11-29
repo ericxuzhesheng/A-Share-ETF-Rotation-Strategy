@@ -218,7 +218,7 @@ class StrategyConfig:
     top_n: int = 5
     fee_rate: float = 0.0003
     slippage_rate: float = 0.0005
-    stamp_duty_rate: float = 0.001  # 0.1% for A-share ETF sells (fixed from 0.0)
+    stamp_duty_rate: float = 0.0  # Exchange-traded ETF units are exempt.
     initial_capital: float = 1_000_000.0
     dynamic_holdings: bool = True
     min_holdings: int = 3
@@ -253,4 +253,7 @@ class StrategyConfig:
 
     # Trigger & Notification Config
     use_trading_calendar: bool = USE_TRADING_CALENDAR
+
+    # Optional sell-side stress cost, separate from statutory stamp duty.
+    extra_sell_cost_rate: float = 0.0
 

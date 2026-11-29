@@ -365,7 +365,8 @@ class RSIRotationBacktester:
             sell_qty = min(qty * ratio, qty)
             sell_price = calc_trade_price(row["open"], self.config.slippage_rate, "sell")
             amount = sell_qty * sell_price
-            cost = calc_transaction_cost(amount, self.config.fee_rate, self.config.stamp_duty_rate, "sell")
+            cost = calc_transaction_cost(amount, self.config.fee_rate, self.config.stamp_duty_rate,
+                                         "sell", self.config.extra_sell_cost_rate)
             cash += amount - cost
             turnover_today += amount
             positions[symbol] -= sell_qty
@@ -396,7 +397,8 @@ class RSIRotationBacktester:
             sell_price = calc_trade_price(row["open"], self.config.slippage_rate, "sell")
             sell_qty = min(-diff / sell_price, positions[symbol])
             amount = sell_qty * sell_price
-            cost = calc_transaction_cost(amount, self.config.fee_rate, self.config.stamp_duty_rate, "sell")
+            cost = calc_transaction_cost(amount, self.config.fee_rate, self.config.stamp_duty_rate,
+                                         "sell", self.config.extra_sell_cost_rate)
             cash += amount - cost
             turnover_today += amount
             positions[symbol] -= sell_qty

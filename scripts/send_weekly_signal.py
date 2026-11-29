@@ -68,9 +68,19 @@ def push_serverchan_notification(markdown_content: str, title: str = "ETF 板块
     try:
         response = requests.post(url, data=data, timeout=10)
         response.raise_for_status()
-        print("[INFO] Successfully pushed notification via ServerChan.")
-    except Exception as exc:
-        print(f"[ERROR] Failed to push ServerChan notification: {exc}")
+    except requests.RequestException as exc:
+        # Requests errors can include the SendKey in the URL.
+        status = exc.response.status_code if exc.response is not None else type(exc).__name__
+        raise RuntimeError(f"ServerChan request failed ({status})") from None
+
+    result = response.json()
+    code = result.get("code") if isinstance(result, dict) else None
+    if type(code) is not int:
+        raise ValueError("ServerChan response is missing an integer code")
+    if code != 0:
+        raise RuntimeError(f"ServerChan rejected the notification (code={code})")
+    print("[INFO] ServerChan accepted the notification.")
+
 
 def get_markdown_lines(latest_date_str: str) -> list[str]:
     import pandas as pd

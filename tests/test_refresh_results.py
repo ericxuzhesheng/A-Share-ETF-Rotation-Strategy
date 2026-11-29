@@ -2,6 +2,15 @@ import pandas as pd
 import pytest
 
 from src.refresh_results import load_saved_parameters, validate_prices
+from src.config import StrategyConfig
+from src.indicators import calc_transaction_cost
+
+
+def test_etf_fees_and_sell_cost_stress():
+    config = StrategyConfig()
+    assert config.stamp_duty_rate == config.extra_sell_cost_rate == 0.0
+    for side, extra, expected in [("buy", 0, 30), ("sell", 0, 30), ("buy", 0.001, 30), ("sell", 0.001, 130)]:
+        assert calc_transaction_cost(100_000, config.fee_rate, config.stamp_duty_rate, side, extra) == pytest.approx(expected)
 
 
 def test_saved_boolean_is_not_a_truthy_string(tmp_path):

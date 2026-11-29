@@ -14,6 +14,7 @@ the backtest ends on the signal date.
 | `best_parameters.csv` | 沿用的已保存参数，本次未重新优化 |
 | `market_data.csv.gz` | 本次使用的完整 OHLCV 输入，经过现有拆分异常修复 |
 | `refresh_manifest.json` | 截止日、下一交易日、逐标的起止日期与行数 |
+| `oos_sell_cost_comparison.csv` | 同一行情和参数下，零印花税基准与卖出另扣 10 bp 的样本外对照 |
 | `metrics_comparison.csv` | 训练期与样本外区间完整指标 |
 | `equity_curve_train.csv`, `equity_curve_test.csv` | 日频净值、仓位、基准及回撤 |
 | `trading_log_train.csv`, `trading_log_test.csv` | 交易明细 |
@@ -32,21 +33,16 @@ The configured training window is 2009–2019; actual strategy coverage starts o
 
 | Metric | Training (through 2019-12-31) | OOS (2020-01-02 to 2026-11-20) |
 | --- | ---: | ---: |
-| Annual return | 2.25% | 7.56% |
-| Sharpe ratio | 0.2717 | 0.4307 |
-| Max drawdown | -21.48% | -36.26% |
-| Calmar ratio | 0.10 | 0.21 |
-| Win rate | 38.38% | 39.46% |
-| Avg holding days | 16.1 | 13.3 |
+| Annual return | 2.91% | 8.12% |
+| Sharpe ratio | 0.3350 | 0.4534 |
+| Max drawdown | -19.09% | -36.34% |
+| Calmar ratio | 0.15 | 0.22 |
+| Win rate | 38.61% | 39.05% |
+| Avg holding days | 15.9 | 13.2 |
 
-结果使用已修正交易时序的现有引擎。保留现有成本参数：单边手续费 0.03%、
-单边滑点 0.05%，以及引擎中的额外卖出费用 0.1%。与旧快照相比，结果变化包含
-新增行情、此前的时序修正以及房地产 ETF 代码纠正带来的标的覆盖变化。
+两组均使用零印花税、单边佣金 3 bp 和单边滑点 5 bp。卖出另扣 10 bp 的压力情景在相同的 1,668 个样本外交易日取得年化收益 7.56%、最大回撤 -36.26%。该情景复现了此前发布的样本外结果。
 
-Results use the existing engine with corrected execution timing and unchanged cost assumptions:
-0.03% one-way commission, 0.05% slippage, plus the engine's 0.1% additional sell charge.
-Changes versus older snapshots reflect the extended data, prior timing corrections and restored
-coverage of the real-estate ETF (512200.SH).
+Both scenarios use zero stamp duty, 3 bp one-way commission and 5 bp one-way slippage. Adding 10 bp on sales reproduces the previously published OOS annual return of 7.56% and maximum drawdown of -36.26%.
 
 ## 复现 · Reproduction
 
@@ -59,7 +55,7 @@ python -m src.refresh_results --as-of 2026-10-02
 复用已保存行情（交易日历仍需联网）：
 
 ```bash
-python -m src.refresh_results --as-of 2026-10-02 --from-snapshot
+python -m src.refresh_results --as-of 2026-11-20 --from-snapshot --compare-sell-cost
 ```
 
 The holiday date resolves to September 30. Outputs go to `results/`. Missing or stale symbols

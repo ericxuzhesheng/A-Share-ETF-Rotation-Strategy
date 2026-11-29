@@ -33,7 +33,10 @@ def validate_prices(frame: pd.DataFrame, symbol: str, cutoff: pd.Timestamp) -> N
         raise ValueError(f"{symbol}: invalid OHLC prices")
 
 
-def refresh_results(as_of: str | None = None, output_dir: Path = BASE_DIR / "results", *, from_snapshot: bool = False) -> dict:
+def refresh_results(
+    as_of: str | None = None, output_dir: Path = BASE_DIR / "results", *,
+    from_snapshot: bool = False, compare_sell_cost: bool = False,
+) -> dict:
     requested = pd.Timestamp(as_of or pd.Timestamp.now(tz="Asia/Shanghai").strftime("%Y-%m-%d"))
     calendar = load_trading_calendar()
     if not calendar.iloc[0] <= requested <= calendar.iloc[-1]:
@@ -46,7 +49,8 @@ def refresh_results(as_of: str | None = None, output_dir: Path = BASE_DIR / "res
     parameters = load_saved_parameters(BASE_DIR / "results" / "best_parameters.csv")
     output_dir.mkdir(parents=True, exist_ok=True)
     snapshot_path = output_dir / "market_data.csv.gz"
-    snapshot = pd.read_csv(snapshot_path, parse_dates=["date"]) if from_snapshot else None
+    # Restore the original binary prices so a snapshot replay makes the same trades.
+    snapshot = pd.read_csv(snapshot_path, parse_dates=["date"], float_precision="round_trip") if from_snapshot else None
     data = {}
     for symbol in dict.fromkeys([*THREE_CLASS_MAP, BENCHMARK_CODE]):
         frame = (snapshot.loc[snapshot["symbol"] == symbol].copy() if snapshot is not None
@@ -73,6 +77,21 @@ def refresh_results(as_of: str | None = None, output_dir: Path = BASE_DIR / "res
         targets.to_csv(output_dir / f"top10_scored_targets_{label}.csv", index=False, encoding="utf-8-sig")
     if test[0]["date"].max() != cutoff:
         raise ValueError("Backtest did not reach the market-data cutoff")
+    if compare_sell_cost:
+        stress_rate = 0.001
+        stress = run_backtest_on_period(
+            parameters, universe, benchmark, "OOS sell-cost stress", OOS_START_DATE, cutoff_text,
+            output_dir, extra_sell_cost_rate=stress_rate,
+        )
+        if stress[0] is None or not stress[0]["date"].equals(test[0]["date"]):
+            raise ValueError("Sell-cost scenarios cover different trading sessions")
+        comparison = [
+            {"scenario": label, "start": equity["date"].iloc[0].date(), "end": cutoff_text,
+             "sessions": len(equity), "extra_sell_cost_bp": rate * 10000,
+             "annual_return": metrics["annual_return"], "max_drawdown": metrics["max_drawdown"]}
+            for label, rate, (equity, _, metrics, _) in [("baseline", 0.0, test), ("stress", stress_rate, stress)]
+        ]
+        pd.DataFrame(comparison).to_csv(output_dir / "oos_sell_cost_comparison.csv", index=False)
     pd.DataFrame([
         {"period": "Training (2009-2019)", **train[2]},
         {"period": "Test (2020-Present)", **test[2]},
@@ -103,5 +122,6 @@ if __name__ == "__main__":
     parser.add_argument("--as-of", help="Resolve the last exchange session on or before YYYY-MM-DD")
     parser.add_argument("--output-dir", type=Path, default=BASE_DIR / "results")
     parser.add_argument("--from-snapshot", action="store_true", help="Reuse the saved market_data.csv.gz")
+    parser.add_argument("--compare-sell-cost", action="store_true", help="Also rerun OOS with 10 bp extra on sells")
     args = parser.parse_args()
-    refresh_results(args.as_of, args.output_dir, from_snapshot=args.from_snapshot)
+    refresh_results(args.as_of, args.output_dir, from_snapshot=args.from_snapshot, compare_sell_cost=args.compare_sell_cost)

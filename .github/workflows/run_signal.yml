@@ -40,7 +40,6 @@ jobs:
         env:
           REFRESH_AS_OF: ${{ inputs.as_of }}
           TUSHARE_TOKEN: ${{ secrets.TUSHARE_TOKEN }}
-          SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
 
       - name: Save refreshed market data and strategy results
         if: ${{ success() && hashFiles('ETF_Result/refresh_manifest.json') != '' }}

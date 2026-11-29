@@ -154,7 +154,7 @@ python -m src.refresh_results --as-of 2026-10-02
 jupyter notebook strategy/etf_sector_rotation_strategy.ipynb
 ```
 
-#### 6.4 自动化每周信号推送（微信通知）
+#### 6.4 自动计算周度信号
 
 调仓信号触发逻辑已升级为：**每周最后一个 A 股交易日 17:00 后自动运行（非固定周五）**。此举自动规避了由于法定节假日造成的非工作日错位。
 
@@ -162,7 +162,7 @@ GitHub 工作流使用 `Asia/Shanghai` 时区。节假日和周末跳过；日�
 
 每周任务沿用 `results/best_parameters.csv`，检查所有标的行情是否齐全，再刷新结果。GitHub Actions 将完整输出保存为 `etf-rotation-results` artifact（保留 30 天），可从运行页面下载。
 
-要验证当日是否应执行轮动并推送结果，请使用入口脚本：
+本地可用以下脚本检查并计算当日信号。设置本地环境变量 `SERVERCHAN_SENDKEY` 可启用微信推送。
 
 ```bash
 python scripts/send_weekly_signal.py
@@ -174,18 +174,7 @@ python scripts/send_weekly_signal.py
 python scripts/send_weekly_signal.py --date 2026-04-30 --force-run
 ```
 
-**白嫖云端算力自动推送指南：**
-
-本项目已配置好 GitHub Actions。**任何人均可零成本实现每日自动监控与微信推送**，无需本地服务器：
-1. 点击本仓库右上角的 **Fork**，将其复制到你的账号下；
-2. 登录 [Server酱](https://sct.ftqq.com/) 免费获取你的 `SendKey`；
-3. 进入你 Fork 后的仓库，点击 **Settings** -> **Secrets and variables** -> **Actions**；
-4. 点击 **New repository secret**，分别添加两个环境变量：
-   - 名字：`TUSHARE_TOKEN`，值：你的 Tushare Pro Token
-   - 名字：`SERVERCHAN_SENDKEY`，值：你的 Server酱 SendKey
-5. 点击顶部的 **Actions** 标签页，启用工作流（点击 "I understand my workflows, go ahead and enable them"）。
-
-完成以上步骤后，GitHub 每天北京时间 17:00 都会免费为你运行检测，一旦符合“本周最后一个交易日”的条件，你的微信就会自动收到格式化好的调仓打分与建议。
+GitHub Actions 的 Server酱推送已关闭。要在自己的 fork 中运行定时计算，请在仓库的 Actions secrets 中配置 `TUSHARE_TOKEN`，并在 Actions 页面启用工作流。周度信号可从对应运行的产物中下载。
 
 ### 7. 策略优势与特点
 
@@ -376,7 +365,7 @@ Includes interactive charts and factor exploration:
 jupyter notebook strategy/etf_sector_rotation_strategy.ipynb
 ```
 
-#### 6.4 Automated Weekly Signal Push (WeChat Notification)
+#### 6.4 Scheduled Weekly Signal Calculation
 
 The signal trigger logic has been upgraded: **it now automatically runs after 17:00 on the last A-share trading day of the week (no longer fixed to Friday)**. This smartly navigates holiday-shortened weeks without missing rotation windows.
 
@@ -384,7 +373,7 @@ The GitHub workflow uses the `Asia/Shanghai` time zone. Holidays and weekends ar
 
 Weekly runs reuse `results/best_parameters.csv`, require current data for every symbol and upload outputs as the `etf-rotation-results` Actions artifact (30-day retention).
 
-To verify whether a rotation should execute today and push the results, use the entry script:
+Run the entry script locally to check and compute today's signal. Set the local `SERVERCHAN_SENDKEY` environment variable to enable WeChat delivery.
 
 ```bash
 python scripts/send_weekly_signal.py
@@ -396,18 +385,7 @@ It also supports back-testing historical signals and forced execution:
 python scripts/send_weekly_signal.py --date 2026-04-30 --force-run
 ```
 
-**Free Cloud Execution & WeChat Push Guide:**
-
-GitHub Actions are already pre-configured for this project. **Anyone can achieve daily automated monitoring and WeChat pushes at zero cost**, without the need for a local server:
-1. Click **Fork** at the top right of this repository to copy it to your own GitHub account.
-2. Log into [ServerChan (Server酱)](https://sct.ftqq.com/) to obtain a free `SendKey`.
-3. In your forked repository, go to **Settings** -> **Secrets and variables** -> **Actions**.
-4. Click **New repository secret** and add two environmental variables:
-   - Name: `TUSHARE_TOKEN`, Value: Your Tushare Pro Token
-   - Name: `SERVERCHAN_SENDKEY`, Value: Your ServerChan SendKey
-5. Go to the **Actions** tab at the top and enable the workflow (click "I understand my workflows, go ahead and enable them").
-
-Once configured, GitHub will automatically check daily at 17:00 Beijing Time. When the "last trading day of the week" condition is met, your WeChat will receive the formatted rotation scores and trading plan.
+ServerChan delivery is disabled in GitHub Actions. To run scheduled calculations in a fork, set the `TUSHARE_TOKEN` Actions secret and enable the workflow on the Actions tab. Download the weekly signal from the corresponding run's artifacts.
 
 ### 7. Strategic Advantages & Highlights
 

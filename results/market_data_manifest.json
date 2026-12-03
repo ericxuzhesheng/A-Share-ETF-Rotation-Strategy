@@ -1,9 +1,9 @@
 {
-  "checked_on": "2026-11-25",
+  "checked_on": "2026-12-03",
   "validation": "passed",
-  "data_cutoff": "2026-11-20",
+  "data_cutoff": "2026-12-02",
   "asset_count": 38,
-  "rows": 57497,
+  "rows": 57801,
   "source": "Tushare fund_daily with existing AkShare fallback and split repair",
-  "scope": "Market data and fixed-parameter research outputs refreshed together"
+  "scope": "Market data only"
 }
